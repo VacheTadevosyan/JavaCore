@@ -1,5 +1,7 @@
 package homeworks.employee2;
 
+import homeworks.employee2.exception.CompanyNotFoundException;
+
 import java.util.Objects;
 
 public class CompanyStorage {
@@ -60,13 +62,13 @@ public class CompanyStorage {
         System.out.println();
     }
 
-    public Company getById(String id) {
+    public Company getById(String id) throws CompanyNotFoundException {
         for (int i = 0; i < size; i++) {
             if (Objects.equals(id, companies[i].getCompanyId())) {
                 return companies[i];
             }
         }
 
-        return null;
+        throw new CompanyNotFoundException("Company with ID " + id + " not found.");
     }
 }

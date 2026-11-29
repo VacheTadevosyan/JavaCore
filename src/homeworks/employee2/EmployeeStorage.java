@@ -1,5 +1,8 @@
 package homeworks.employee2;
 
+import homeworks.employee2.exception.DuplicateEmployeeException;
+import homeworks.employee2.exception.EmployeeNotFoundException;
+
 import java.util.Objects;
 
 public class EmployeeStorage {
@@ -7,25 +10,18 @@ public class EmployeeStorage {
     private Employee[] employees = new Employee[10];
     private int size = 0;
 
-    public void add(Employee employee) {
-        boolean found = false;
-
+    public void add(Employee employee) throws DuplicateEmployeeException {
         for (int i = 0; i < size; i++) {
             if (Objects.equals(employee.getEmployeeID(), employees[i].getEmployeeID())) {
-                System.out.println("Employee with ID " + employee.getEmployeeID() + " already exists.\n");
-                found = true;
-                break;
+                throw new DuplicateEmployeeException("Employee with ID " + employee.getEmployeeID() + " already exists.");
             }
         }
 
-        if (!found) {
-            if (size == employees.length) {
-                extend();
-            }
-
-            employees[size++] = employee;
-            System.out.println("Employee successfully added!\n");
+        if (size == employees.length) {
+            extend();
         }
+
+        employees[size++] = employee;
     }
 
     private void extend() {
@@ -45,14 +41,14 @@ public class EmployeeStorage {
         }
     }
 
-    public Employee getById(String id) {
+    public Employee getById(String id) throws EmployeeNotFoundException {
         for (int i = 0; i < size; i++) {
             if (Objects.equals(id, employees[i].getEmployeeID())) {
                 return employees[i];
             }
         }
 
-        return null;
+        throw new EmployeeNotFoundException("Employee with ID " + id + " not found.");
     }
 
     public void printByCompanyName(String companyName) {
@@ -140,6 +136,52 @@ public class EmployeeStorage {
             }
         }
         return false;
+    }
+
+    public void printByStatus(EmployeeStatus status) {
+        boolean found = false;
+
+        for (int i = 0; i < size; i++) {
+            if (employees[i].getStatus() == status) {
+                if (!found) {
+                    System.out.println(formatStatus(status) + " employees:\n");
+                }
+                printShort(employees[i]);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No employees found with status " + status + ".\n");
+        } else {
+            System.out.println();
+        }
+    }
+
+    // ACTIVE -> "Active", ON_LEAVE -> "On leave"
+    private String formatStatus(EmployeeStatus status) {
+        String text = status.name().replace('_', ' ').toLowerCase();
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    }
+
+    public void printByDepartment(Department department) {
+        boolean found = false;
+
+        for (int i = 0; i < size; i++) {
+            if (employees[i].getDepartment() == department) {
+                if (!found) {
+                    System.out.println("Employees in " + department + ":\n");
+                }
+                printShort(employees[i]);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No employees found in " + department + ".\n");
+        } else {
+            System.out.println();
+        }
     }
 
     private void printShort(Employee employee) {
