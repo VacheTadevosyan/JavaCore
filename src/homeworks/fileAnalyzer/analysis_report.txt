@@ -1,0 +1,7 @@
+File Analysis Report
+
+Total words: 26
+Total characters: 172
+Total lines: 8
+Longest word: applications.
+Longest line: Java is a powerful programming language.
