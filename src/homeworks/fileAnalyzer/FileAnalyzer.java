@@ -6,14 +6,12 @@ public class FileAnalyzer {
 
     public String readFile(String path) throws IOException {
         try (BufferedReader bufferedReader = new BufferedReader(new FileReader(path))) {
-            String text = "";
-            String line = "";
-            while ((line = bufferedReader.readLine()) != null) {
-                text += line + " \n";
+            StringBuilder text = new StringBuilder();
+            int currentChar;
+            while ((currentChar = bufferedReader.read()) != -1) {
+                text.append((char) currentChar);
             }
-            return text;
-        } catch (IOException e) {
-            return e.toString();
+            return text.toString();
         }
     }
 
@@ -44,12 +42,9 @@ public class FileAnalyzer {
         try (BufferedReader bufferedReader =
                      new BufferedReader(new FileReader(path))) {
 
-            String line;
-
-            while ((line = bufferedReader.readLine()) != null) {
-                count += line.length();
+            while (bufferedReader.read() != -1) {
+                count++;
             }
-
         }
 
         return count;
@@ -164,33 +159,20 @@ public class FileAnalyzer {
     }
 
     public String replaceWord(String path, String oldWord, String newWord) throws IOException {
-        StringBuilder result = new StringBuilder();
-
-        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(path))) {
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                result.append(replaceWordInLine(line, oldWord, newWord)).append("\n");
-            }
-        }
-
-        return result.toString();
-    }
-
-
-    private String replaceWordInLine(String line, String oldWord, String newWord) {
+        String text = readFile(path);
         StringBuilder result = new StringBuilder();
         int i = 0;
 
-        while (i < line.length()) {
-            if (Character.isLetterOrDigit(line.charAt(i))) {
+        while (i < text.length()) {
+            if (Character.isLetterOrDigit(text.charAt(i))) {
                 int start = i;
-                while (i < line.length() && Character.isLetterOrDigit(line.charAt(i))) {
+                while (i < text.length() && Character.isLetterOrDigit(text.charAt(i))) {
                     i++;
                 }
-                String word = line.substring(start, i);
+                String word = text.substring(start, i);
                 result.append(word.equals(oldWord) ? newWord : word);
             } else {
-                result.append(line.charAt(i));
+                result.append(text.charAt(i));
                 i++;
             }
         }
